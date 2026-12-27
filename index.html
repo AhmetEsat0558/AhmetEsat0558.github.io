@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>projelerim.me</title>
+<script>
+  // Kayıtlı temayı sayfa çizilmeden uygula
+  try{document.documentElement.dataset.tema=localStorage.getItem('tema')||'koyu'}catch(e){}
+</script>
+<style>
+  /* Renkleri buradan değiştirebilirsiniz */
+  :root{
+    --bg:#030409; --kart:#161c2a; --cizgi:#283147;
+    --metin:#e8ecf5; --soluk:#94a0b8; --vurgu:#8fb4ff;
+  }
+  :root[data-tema="acik"]{
+    --bg:#eef3fb; --kart:#ffffff; --cizgi:#cdd8ea;
+    --metin:#152038; --soluk:#52607c; --vurgu:#2457c5;
+    color-scheme:light;
+  }
+  :root{color-scheme:dark}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--metin);font:15px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+  .kap{max-width:1100px;margin:0 auto;padding:0 20px}
+  a{color:inherit;text-decoration:none}
+
+  header{border-bottom:1px solid var(--cizgi)}
+  header .kap{display:flex;justify-content:space-between;align-items:center;height:64px}
+  .logo{font-size:18px;font-weight:700;letter-spacing:-.02em}
+
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:7px 14px;border:1px solid var(--cizgi);border-radius:8px;font-size:14px;font-weight:500;transition:border-color .2s,background .2s}
+  .btn:hover{border-color:var(--vurgu);background:#1d2538}
+  .btn.ana{background:var(--metin);border-color:var(--metin);color:var(--bg)}
+  .btn.ana:hover{background:var(--vurgu);border-color:var(--vurgu)}
+
+  .araclar{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;padding-top:32px;padding-bottom:24px}
+  #arama{flex:1 1 260px;max-width:380px;background:var(--kart);border:1px solid var(--cizgi);border-radius:10px;padding:10px 14px;color:var(--metin);font:inherit}
+  #arama:focus{border-color:var(--vurgu)}
+  .filtreler{display:flex;flex-wrap:wrap;gap:6px}
+  .filtre{background:none;border:1px solid transparent;border-radius:8px;color:var(--soluk);padding:8px 14px;font:inherit;cursor:pointer;transition:.2s}
+  .filtre:hover{color:var(--metin)}
+  .filtre[aria-pressed="true"]{border-color:var(--cizgi);background:var(--kart);color:var(--metin)}
+  :focus-visible{outline:2px solid var(--vurgu);outline-offset:2px}
+
+  .izgara{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,310px),1fr));gap:16px;padding-bottom:56px}
+  .kart{display:flex;flex-direction:column;gap:12px;background:var(--kart);border:1px solid var(--cizgi);border-radius:14px;padding:22px;transition:border-color .25s,transform .25s}
+  .kart:hover{border-color:#52638f;transform:translateY(-3px)}
+  .kart[hidden]{display:none}
+  .kart h2{font-size:18px;line-height:1.3}
+  .kart p{color:var(--soluk)}
+  .etiketler{display:flex;flex-wrap:wrap;gap:6px;list-style:none}
+  .etiketler li{font-size:12px;color:var(--vurgu);border:1px solid var(--cizgi);border-radius:6px;padding:1px 8px}
+  .butonlar{display:flex;gap:8px;margin-top:auto;padding-top:8px}
+  .butonlar .btn{flex:1}
+  #bos{color:var(--soluk);text-align:center;padding:40px 0 80px}
+
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}.kart:hover{transform:none}}
+
+  /* Su efekti ve buzlu cam */
+  #su{position:fixed;inset:0;width:100%;height:100%;z-index:-1;filter:blur(22px);transform:scale(1.08);pointer-events:none}
+  header,.kart,#arama,.filtre[aria-pressed="true"],.btn:not(.ana){
+    background:color-mix(in srgb,var(--kart) 55%,transparent);
+    -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+  .btn:not(.ana):hover{background:color-mix(in srgb,var(--vurgu) 18%,transparent)}
+  .kart:hover{border-color:var(--vurgu)}
+
+  /* İkonlar */
+  .ik{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .filtre{display:inline-flex;align-items:center;gap:6px}
+  .proje-ik{width:42px;height:42px;padding:10px;border:1px solid var(--cizgi);border-radius:11px;color:var(--vurgu)}
+  .sag{display:flex;gap:8px}
+  #tema{cursor:pointer;color:var(--metin);width:38px;padding:0}
+  #tema .gunes,:root[data-tema="acik"] #tema .ay{display:none}
+  :root[data-tema="acik"] #tema .gunes{display:block}
+
+  /* Giriş bölümü */
+  html{scroll-behavior:smooth}
+  header{border:0;background:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+  header .kap{height:76px}
+  .menu{display:flex;gap:28px}
+  .menu a{color:var(--soluk);transition:color .2s}
+  .menu a:hover{color:var(--metin)}
+  .giris{min-height:calc(100svh - 76px);display:flex;flex-direction:column;text-align:center}
+  .giris-orta{margin:auto;padding:40px 0}
+  h1{font-size:clamp(44px,8.5vw,112px);line-height:1.05;letter-spacing:-.045em;font-weight:750}
+  h1 span{color:var(--vurgu);background:linear-gradient(#83adff,#2f6cf6);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+  .giris p{max-width:560px;margin:24px auto 40px;font-size:clamp(16px,2vw,20px);color:var(--soluk)}
+  .eylem{display:flex;flex-wrap:wrap;gap:14px;justify-content:center}
+  .eylem .btn{padding:16px 30px;border-radius:12px;font-size:16px;font-weight:600}
+  .eylem .btn.mavi{background:linear-gradient(#3d7bff,#2560ea);border-color:#5b91ff;color:#fff;box-shadow:0 8px 30px rgba(37,96,234,.4)}
+  .eylem .btn.mavi:hover{filter:brightness(1.12)}
+  .serit{display:flex;flex-wrap:wrap;justify-content:center;border-top:1px solid var(--cizgi)}
+  .serit a{display:flex;align-items:center;gap:10px;padding:22px 40px;color:var(--soluk);transition:color .2s}
+  .serit a:hover{color:var(--metin)}
+  #projeler{scroll-margin-top:16px;min-height:100svh}
+  @media (max-width:760px){.menu{display:none}.serit a{padding:14px 18px}}
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+  /* Alt bar */
+  footer{border-top:1px solid var(--cizgi);background:color-mix(in srgb,var(--kart) 55%,transparent);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+  footer .kap{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;padding-top:22px;padding-bottom:22px;color:var(--soluk);font-size:14px}
+  footer nav{display:flex;gap:20px}
+  footer a:hover{color:var(--metin)}
+</style>
+</head>
+<body>
+
+<canvas id="su" aria-hidden="true"></canvas>
+<!-- İkon deposu: kullanmak için href="#i-ad" -->
+<svg width="0" height="0" style="position:absolute"><symbol id="i-gunes" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/></symbol><symbol id="i-ay" viewBox="0 0 24 24"><path d="M20 14A8 8 0 1 1 10 4a7 7 0 0 0 10 10z"/></symbol><symbol id="i-tumu" viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></symbol><symbol id="i-web" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18"/></symbol><symbol id="i-masaustu" viewBox="0 0 24 24"><path d="M3 4h18v12H3zM8 20h8M12 16v4"/></symbol><symbol id="i-araclar" viewBox="0 0 24 24"><path d="M15 4a5 5 0 0 0-5 6l-6 6 4 4 6-6a5 5 0 0 0 6-6l-3 3-4-4z"/></symbol><symbol id="i-liste" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h1M4 12h1M4 18h1"/></symbol><symbol id="i-damla" viewBox="0 0 24 24"><path d="M12 3s7 7 7 12a7 7 0 0 1-14 0c0-5 7-12 7-12z"/></symbol><symbol id="i-git" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 13v7H4V6h7"/></symbol><symbol id="i-kod" viewBox="0 0 24 24"><path d="m8 7-5 5 5 5M16 7l5 5-5 5"/></symbol></svg>
+
+<header>
+  <div class="kap">
+    <a class="logo" href="/">projelerim.me</a>
+    <nav class="menu" aria-label="Kategoriler"><a href="#projeler" data-git="tumu">Tüm projeler</a><a href="#projeler" data-git="web">Web</a><a href="#projeler" data-git="masaustu">Masaüstü</a><a href="#projeler" data-git="araclar">Araçlar</a></nav>
+    <div class="sag">
+    <button id="tema" class="btn" type="button" aria-label="Açık/koyu tema değiştir"><svg class="ik ay" aria-hidden="true"><use href="#i-ay"/></svg><svg class="ik gunes" aria-hidden="true"><use href="#i-gunes"/></svg></button>
+    <a class="btn" href="https://github.com" target="_blank" rel="noopener">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38v-1.49c-2.23.48-2.7-1.07-2.7-1.07-.36-.93-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.8.06 1.23.83 1.23.83.72 1.22 1.87.87 2.33.66.07-.52.28-.87.5-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+      GitHub
+    </a>
+    </div>
+  </div>
+</header>
+
+<!-- GİRİŞ: başlık ve metni buradan değiştirin -->
+<section class="giris kap">
+  <div class="giris-orta">
+    <h1>Fikirden <span>ürüne,</span><br>tek tık uzakta.</h1>
+    <p>Web uygulamaları, masaüstü programları ve küçük araçlar. Birini seçin, hemen deneyin.</p>
+    <div class="eylem">
+      <a class="btn mavi" href="#projeler">Projeleri Gör ↓</a>
+      <a class="btn" href="https://github.com" target="_blank" rel="noopener">Kodları İncele</a>
+    </div>
+  </div>
+  <nav class="serit" aria-label="Kategoriye git">
+      <a href="#projeler" data-git="web"><svg class="ik" aria-hidden="true"><use href="#i-web"/></svg>Web</a>
+      <a href="#projeler" data-git="masaustu"><svg class="ik" aria-hidden="true"><use href="#i-masaustu"/></svg>Masaüstü</a>
+      <a href="#projeler" data-git="araclar"><svg class="ik" aria-hidden="true"><use href="#i-araclar"/></svg>Araçlar</a>
+  </nav>
+</section>
+
+<main class="kap" id="projeler">
+  <div class="araclar">
+    <input id="arama" type="search" placeholder="Projelerde ara" aria-label="Projelerde ara">
+    <!-- Yeni kategori: bir buton ekleyin; data-filtre değeri kartlardaki data-kategori ile aynı olmalı -->
+    <div class="filtreler" role="group" aria-label="Kategori filtresi">
+      <button class="filtre" data-filtre="tumu" aria-pressed="true"><svg class="ik" aria-hidden="true"><use href="#i-tumu"/></svg>Tümü</button>
+      <button class="filtre" data-filtre="web" aria-pressed="false"><svg class="ik" aria-hidden="true"><use href="#i-web"/></svg>Web</button>
+      <button class="filtre" data-filtre="masaustu" aria-pressed="false"><svg class="ik" aria-hidden="true"><use href="#i-masaustu"/></svg>Masaüstü</button>
+      <button class="filtre" data-filtre="araclar" aria-pressed="false"><svg class="ik" aria-hidden="true"><use href="#i-araclar"/></svg>Araçlar</button>
+    </div>
+  </div>
+
+  <div class="izgara">
+
+    <!-- ========== YENİ PROJE EKLEMEK İÇİN ==========
+      1. Bir <article> ... </article> bloğunu kopyalayıp buraya yapıştırın.
+      2. data-kategori: web | masaustu | araclar (birden fazlaysa boşlukla: "web araclar")
+      3. Başlığı, açıklamayı, etiketleri ve iki bağlantıyı (href) değiştirin.
+      Aşağıdaki projeler örnektir; yayınlamadan önce kendi projelerinizle değiştirin.
+    =============================================== -->
+
+    <!-- PROJE 1 -->
+    <article class="kart" data-kategori="web">
+      <svg class="ik proje-ik" aria-hidden="true"><use href="#i-liste"/></svg>
+      <h2>Görev Panosu</h2>
+      <p>Sürükle-bırak destekli, tarayıcıda çalışan sade bir yapılacaklar panosu.</p>
+      <ul class="etiketler"><li>HTML</li><li>CSS</li><li>JavaScript</li></ul>
+      <div class="butonlar">
+        <a class="btn ana" href="#" target="_blank" rel="noopener"><svg class="ik" aria-hidden="true"><use href="#i-git"/></svg>Siteye Git</a>
+        <a class="btn" href="https://github.com/kullanici-adi/gorev-panosu" target="_blank" rel="noopener"><svg class="ik" aria-hidden="true"><use href="#i-kod"/></svg>GitHub Kodu</a>
+      </div>
+    </article>
+
+    <!-- PROJE 2 -->
+    <article class="kart" data-kategori="masaustu">
+      <svg class="ik proje-ik" aria-hidden="true"><use href="#i-masaustu"/></svg>
+      <h2>Not Defteri</h2>
+      <p>Çevrimdışı çalışan, Markdown destekli hafif bir masaüstü not uygulaması.</p>
+      <ul class="etiketler"><li>Python</li><li>Qt</li><li>SQLite</li></ul>
+      <div class="butonlar">
+        <a class="btn ana" href="#" target="_blank" rel="noopener"><svg class="ik" aria-hidden="true"><use href="#i-git"/></svg>Demo</a>
+        <a class="btn" href="https://github.com/kullanici-adi/not-defteri" target="_blank" rel="noopener"><svg class="ik" aria-hidden="true"><use href="#i-kod"/></svg>GitHub Kodu</a>
+      </div>
+    </article>
+
+    <!-- PROJE 3 -->
+    <article class="kart" data-kategori="araclar web">
+      <svg class="ik proje-ik" aria-hidden="true"><use href="#i-damla"/></svg>
+      <h2>Renk Dönüştürücü</h2>
+      <p>HEX, RGB ve HSL değerlerini anında birbirine çevirir ve panoya kopyalar.</p>
+      <ul class="etiketler"><li>TypeScript</li><li>Vite</li></ul>
+      <div class="butonlar">
+        <a class="btn ana" href="#" target="_blank" rel="noopener"><svg class="ik" aria-hidden="true"><use href="#i-git"/></svg>Siteye Git</a>
+        <a class="btn" href="https://github.com/kullanici-adi/renk-donusturucu" target="_blank" rel="noopener"><svg class="ik" aria-hidden="true"><use href="#i-kod"/></svg>GitHub Kodu</a>
+      </div>
+    </article>
+
+  </div>
+  <p id="bos" role="status" hidden>Eşleşen proje yok. Aramayı değiştirin veya “Tümü” filtresini seçin.</p>
+</main>
+
+<!-- ALT BAR: yıl otomatik güncellenir -->
+<footer>
+  <div class="kap">
+    <span>© <span id="yil">2026</span> projelerim.me. Tüm hakları saklıdır.</span>
+    <nav aria-label="Alt bağlantılar">
+      <a href="https://github.com" target="_blank" rel="noopener">GitHub</a>
+      <a href="#">Başa dön ↑</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+  const arama = document.getElementById('arama');
+  const filtreler = document.querySelectorAll('.filtre');
+  const kartlar = document.querySelectorAll('.kart');
+  const bos = document.getElementById('bos');
+  let kategori = 'tumu';
+
+  // Türkçe harflere duyarlı; "i" ve "ı" aramada eş sayılır
+  const sade = s => s.toLocaleLowerCase('tr').replace(/ı/g, 'i').trim();
+
+  function filtrele() {
+    const aranan = sade(arama.value);
+    let gorunen = 0;
+    kartlar.forEach(kart => {
+      // Arama: başlık, açıklama ve etiketler
+      const metin = sade([...kart.querySelectorAll('h2, p, li')].map(e => e.textContent).join(' '));
+      const uygun = (kategori === 'tumu' || kart.dataset.kategori.split(' ').includes(kategori))
+                    && metin.includes(aranan);
+      kart.hidden = !uygun;
+      if (uygun) gorunen++;
+    });
+    bos.hidden = gorunen > 0;
+  }
+
+  arama.addEventListener('input', filtrele);
+  filtreler.forEach(buton => buton.addEventListener('click', () => {
+    kategori = buton.dataset.filtre;
+    filtreler.forEach(b => b.setAttribute('aria-pressed', b === buton));
+    filtrele();
+  }));
+
+  // Tema değiştirici
+  const kok = document.documentElement;
+  document.getElementById('tema').addEventListener('click', () => {
+    kok.dataset.tema = kok.dataset.tema === 'acik' ? 'koyu' : 'acik';
+    try { localStorage.setItem('tema', kok.dataset.tema); } catch (e) {}
+    if (azHareket) ciz(0);
+  });
+
+  // Su efekti: yaylı noktalardan oluşan kıvrımlar, fare bir çubuk gibi onları sürükler
+  const tuval = document.getElementById('su'), c = tuval.getContext('2d');
+  const azHareket = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const OLCEK = 0.35, SERIT = 6, NOKTA = 48; // performans için düşük çözünürlük
+  const YARICAP = 240, GUC = 0.09;           // çubuğun etki alanı ve kuvveti
+  const seritler = Array.from({length: SERIT}, () =>
+    Array.from({length: NOKTA}, () => ({x:0, y:0, vx:0, vy:0})));
+  let G, Y, fare = null;
+
+  function boyutla() {
+    G = innerWidth; Y = innerHeight;
+    tuval.width = G * OLCEK; tuval.height = Y * OLCEK;
+    yollariKur();
+    if (azHareket) ciz(0);
+  }
+
+  // Her kıvrıma sayfa açılışında rastgele merkez, yön ve bükülme verilir
+  const sekiller = Array.from({length: SERIT}, () => ({
+    x: Math.random(), y: Math.random(),
+    yon: Math.random() * Math.PI * 2,
+    buk: 1 + Math.random() * 1.8, siklik: 2 + Math.random() * 4,
+    faz: Math.random() * 6.28, faz2: Math.random() * 6.28
+  }));
+  let yollar = [];
+
+  function yollariKur() {
+    const adim = Math.hypot(G, Y) * .9 / NOKTA;
+    yollar = sekiller.map(k => {
+      let x = 0, y = 0;
+      const yol = Array.from({length: NOKTA}, (_, j) => {
+        const u = j / (NOKTA - 1);
+        const aci = k.yon + Math.sin(u * k.siklik + k.faz) * k.buk
+                          + Math.sin(u * k.siklik * 2.3 + k.faz2) * .6;
+        x += Math.cos(aci) * adim; y += Math.sin(aci) * adim;
+        return {x, y};
+      });
+      // Kıvrımın ortasını rastgele seçilen noktaya taşı
+      const ox = yol.reduce((t, p) => t + p.x, 0) / NOKTA;
+      const oy = yol.reduce((t, p) => t + p.y, 0) / NOKTA;
+      return yol.map(p => ({x: p.x - ox + k.x * G, y: p.y - oy + k.y * Y}));
+    });
+  }
+
+  // Noktanın durgun konumu (hafif salınımla)
+  const taban = (i, j, t) => ({
+    x: yollar[i][j].x + Math.cos(j * .17 + i * 2.1 + t * .0005) * 25,
+    y: yollar[i][j].y + Math.sin(j * .22 + i * 1.7 + t * .0006) * 25
+  });
+
+  function ciz(t) {
+    c.setTransform(OLCEK, 0, 0, OLCEK, 0, 0);
+    c.clearRect(0, 0, G, Y);
+    c.lineCap = c.lineJoin = 'round';
+    const acik = document.documentElement.dataset.tema === 'acik';
+    seritler.forEach((serit, i) => {
+      const yol = serit.map((p, j) => {
+        const b = taban(i, j, t);
+        return {x: b.x + p.x, y: b.y + p.y};
+      });
+      c.beginPath();
+      c.moveTo(yol[0].x, yol[0].y);
+      for (let j = 1; j < NOKTA - 1; j++)
+        c.quadraticCurveTo(yol[j].x, yol[j].y, (yol[j].x + yol[j+1].x) / 2, (yol[j].y + yol[j+1].y) / 2);
+      const [ucX, ucY] = [yol[NOKTA-1].x, yol[NOKTA-1].y];
+      const kalin = 110 + (i % 3) * 60;            // çizgi kalınlığı
+      const ton = 220 + (i % 3) * 5;
+      const gecis = c.createLinearGradient(yol[0].x, yol[0].y, ucX, ucY);
+      gecis.addColorStop(0,  `hsl(${ton + 8}, 95%, ${acik ? 72 : 12}%)`);
+      gecis.addColorStop(.5, `hsl(${ton}, 90%, ${acik ? 70 : 37}%)`);
+      gecis.addColorStop(1,  `hsl(${ton - 6}, 100%, ${acik ? 82 : 18}%)`);
+      // Üst üste daralan katmanlar kıvrıma hacim ve parlaklık verir
+      c.globalAlpha = acik ? .7 : .75;
+      c.shadowColor = 'rgba(0,10,50,.45)'; c.shadowBlur = 24;
+      c.strokeStyle = gecis; c.lineWidth = kalin; c.stroke();
+      c.shadowBlur = 0;
+      [[.62, .10], [.34, .12], [.08, .22]].forEach(([oran, saydam]) => {
+        c.strokeStyle = `rgba(190,225,255,${saydam})`;
+        c.lineWidth = kalin * oran; c.stroke();
+      });
+      c.globalAlpha = 1;
+    });
+  }
+
+  function dongu(t) {
+    seritler.forEach((serit, i) => serit.forEach((p, j) => {
+      // Komşulara bağlılık (dalga yayılır) ve yerine dönme
+      const once = serit[j-1] || p, sonra = serit[j+1] || p;
+      p.vx += (once.x + sonra.x - 2 * p.x) * .12 - p.x * .006;
+      p.vy += (once.y + sonra.y - 2 * p.y) * .12 - p.y * .006;
+      if (fare) {
+        const b = taban(i, j, t);
+        const dx = b.x + p.x - fare.x, dy = b.y + p.y - fare.y;
+        const d = Math.hypot(dx, dy) || 1;
+        if (d < YARICAP) {
+          const k = (1 - d / YARICAP) ** 2;
+          const hiz = Math.hypot(fare.hx, fare.hy);
+          // sürükleme + girdap
+          p.vx += (fare.hx - dy / d * hiz * .7) * k * GUC * 3;
+          p.vy += (fare.hy + dx / d * hiz * .7) * k * GUC * 3;
+        }
+      }
+      p.vx *= .93; p.vy *= .93;
+    }));
+    seritler.forEach(s => s.forEach(p => { p.x += p.vx; p.y += p.vy; }));
+    if (fare) { fare.hx *= .8; fare.hy *= .8; }
+    ciz(t);
+    requestAnimationFrame(dongu);
+  }
+
+  addEventListener('pointermove', e => {
+    const sinir = v => Math.max(-40, Math.min(40, v));
+    fare = {x: e.clientX, y: e.clientY,
+            hx: fare ? sinir(e.clientX - fare.x) : 0,
+            hy: fare ? sinir(e.clientY - fare.y) : 0};
+  });
+  ['pointerleave','pointercancel'].forEach(o => kok.addEventListener(o, () => fare = null));
+  addEventListener('resize', boyutla);
+  boyutla();
+  if (!azHareket) requestAnimationFrame(dongu);
+
+  // Menü ve şeritteki kategoriler: filtreyi seçer, sayfa aşağı kayar
+  document.querySelectorAll('[data-git]').forEach(a => a.addEventListener('click', () => {
+    arama.value = '';
+    document.querySelector(`.filtre[data-filtre="${a.dataset.git}"]`).click();
+  }));
+
+  document.getElementById('yil').textContent = new Date().getFullYear();
+</script>
+</body>
+</html>
