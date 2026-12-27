@@ -11,12 +11,12 @@
 <style>
   /* Renkleri buradan değiştirebilirsiniz */
   :root{
-    --bg:#030409; --kart:#161c2a; --cizgi:#283147;
-    --metin:#e8ecf5; --soluk:#94a0b8; --vurgu:#8fb4ff;
+    --bg:#07090c; --kart:#161c2a; --cizgi:#283147;
+    --metin:#e8ecf5; --soluk:#94a0b8; --vurgu:#4fd6e0;
   }
   :root[data-tema="acik"]{
     --bg:#eef3fb; --kart:#ffffff; --cizgi:#cdd8ea;
-    --metin:#152038; --soluk:#52607c; --vurgu:#2457c5;
+    --metin:#152038; --soluk:#52607c; --vurgu:#0a6f86;
     color-scheme:light;
   }
   :root{color-scheme:dark}
@@ -84,11 +84,11 @@
   .giris{min-height:calc(100svh - 76px);display:flex;flex-direction:column;text-align:center}
   .giris-orta{margin:auto;padding:40px 0}
   h1{font-size:clamp(44px,8.5vw,112px);line-height:1.05;letter-spacing:-.045em;font-weight:750}
-  h1 span{color:var(--vurgu);background:linear-gradient(#83adff,#2f6cf6);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+  h1 span{color:var(--vurgu);background:linear-gradient(100deg,#8af5e4,#7dd3fc);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
   .giris p{max-width:560px;margin:24px auto 40px;font-size:clamp(16px,2vw,20px);color:var(--soluk)}
   .eylem{display:flex;flex-wrap:wrap;gap:14px;justify-content:center}
   .eylem .btn{padding:16px 30px;border-radius:12px;font-size:16px;font-weight:600}
-  .eylem .btn.mavi{background:linear-gradient(#3d7bff,#2560ea);border-color:#5b91ff;color:#fff;box-shadow:0 8px 30px rgba(37,96,234,.4)}
+  .eylem .btn.mavi{background:linear-gradient(100deg,#8af5e4,#7dd3fc);border-color:#a5f3fc;color:#04202b;box-shadow:0 8px 30px rgba(125,211,252,.3)}
   .eylem .btn.mavi:hover{filter:brightness(1.12)}
   .serit{display:flex;flex-wrap:wrap;justify-content:center;border-top:1px solid var(--cizgi)}
   .serit a{display:flex;align-items:center;gap:10px;padding:22px 40px;color:var(--soluk);transition:color .2s}
@@ -102,6 +102,7 @@
   footer .kap{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;padding-top:22px;padding-bottom:22px;color:var(--soluk);font-size:14px}
   footer nav{display:flex;gap:20px}
   footer a:hover{color:var(--metin)}
+  :root[data-tema="acik"] h1 span{background-image:linear-gradient(100deg,#0a7d78,#0878b0)}
 </style>
 </head>
 <body>
@@ -127,7 +128,7 @@
 <!-- GİRİŞ: başlık ve metni buradan değiştirin -->
 <section class="giris kap">
   <div class="giris-orta">
-    <h1>Fikirden <span>ürüne,</span><br>tek tık uzakta.</h1>
+    <h1>Merak et, <span>keşfet,</span><br>hemen dene.</h1>
     <p>Web uygulamaları, masaüstü programları ve küçük araçlar. Birini seçin, hemen deneyin.</p>
     <div class="eylem">
       <a class="btn mavi" href="#projeler">Projeleri Gör ↓</a>
@@ -259,7 +260,7 @@
   const YARICAP = 240, GUC = 0.09;           // çubuğun etki alanı ve kuvveti
   const seritler = Array.from({length: SERIT}, () =>
     Array.from({length: NOKTA}, () => ({x:0, y:0, vx:0, vy:0})));
-  let G, Y, fare = null;
+  let G, Y, fare = null, sonHareket = 0;
 
   function boyutla() {
     G = innerWidth; Y = innerHeight;
@@ -297,8 +298,8 @@
 
   // Noktanın durgun konumu (hafif salınımla)
   const taban = (i, j, t) => ({
-    x: yollar[i][j].x + Math.cos(j * .17 + i * 2.1 + t * .0005) * 25,
-    y: yollar[i][j].y + Math.sin(j * .22 + i * 1.7 + t * .0006) * 25
+    x: yollar[i][j].x + Math.cos(j * .17 + i * 2.1 + t * .0005) * 45,
+    y: yollar[i][j].y + Math.sin(j * .22 + i * 1.7 + t * .0006) * 45
   });
 
   function ciz(t) {
@@ -317,7 +318,7 @@
         c.quadraticCurveTo(yol[j].x, yol[j].y, (yol[j].x + yol[j+1].x) / 2, (yol[j].y + yol[j+1].y) / 2);
       const [ucX, ucY] = [yol[NOKTA-1].x, yol[NOKTA-1].y];
       const kalin = 110 + (i % 3) * 60;            // çizgi kalınlığı
-      const ton = 220 + (i % 3) * 5;
+      const ton = [182, 202, 192][i % 3]; // turkuaz ve mavi
       const gecis = c.createLinearGradient(yol[0].x, yol[0].y, ucX, ucY);
       gecis.addColorStop(0,  `hsl(${ton + 8}, 95%, ${acik ? 72 : 12}%)`);
       gecis.addColorStop(.5, `hsl(${ton}, 90%, ${acik ? 70 : 37}%)`);
@@ -336,6 +337,13 @@
   }
 
   function dongu(t) {
+    // Boşta: 2,5 sn hareket yoksa görünmez bir çubuk suyu yavaşça karıştırır
+    if (t - sonHareket > 2500) {
+      const x = G * (.5 + .38 * Math.sin(t * .00021));
+      const y = Y * (.5 + .32 * Math.sin(t * .00033 + 1));
+      const sinir = v => Math.max(-6, Math.min(6, v));
+      fare = {x, y, hx: fare ? sinir(x - fare.x) : 0, hy: fare ? sinir(y - fare.y) : 0};
+    }
     seritler.forEach((serit, i) => serit.forEach((p, j) => {
       // Komşulara bağlılık (dalga yayılır) ve yerine dönme
       const once = serit[j-1] || p, sonra = serit[j+1] || p;
@@ -362,6 +370,7 @@
   }
 
   addEventListener('pointermove', e => {
+    sonHareket = performance.now();
     const sinir = v => Math.max(-40, Math.min(40, v));
     fare = {x: e.clientX, y: e.clientY,
             hx: fare ? sinir(e.clientX - fare.x) : 0,
